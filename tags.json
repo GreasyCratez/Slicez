@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "id": "slicez",
+  "kind": "effect",
+  "style": "modulation",
+  "family": "Mod",
+  "tags": ["slicer", "gate", "rhythmic", "tremolo", "chopping", "stutter", "pedal-style", "circuit-bent"],
+  "clap": ["audio-effect", "gate", "tremolo", "stereo"],
+  "vst3": "Fx|Modulation"
+}
