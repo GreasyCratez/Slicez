@@ -116,11 +116,11 @@ GREASYCRATEZ moulded into the rubber where the maker's logo sits. The deck on th
 
 ## Status
 
-0.1.1 (2026-12-10): skin only: the CHECK lamp is dark when bypassed (it was green, so it read as on both ways), and the status LEDs glow when on and stay dark when off, so a footswitch's state reads at a glance (`tools/led_glow.py`). Built and tested offline 2026-12-10 (validator 0 errors / 0 warnings, host_sim PASS, Q-Links unchanged), released on GitHub 2026-12-10; not installed on an MPC, not seen there yet.
+0.1.1 (2026-12-10): skin only: the CHECK lamp is dark when bypassed (it was green, so it read as on both ways), and the status LEDs glow when on and stay dark when off, so a footswitch's state reads at a glance (`tools/led_glow.py`). Built and tested offline 2026-12-10 (validator 0 errors / 0 warnings, host_sim PASS, Q-Links unchanged), released on GitHub 2026-12-10; tested on the MPC Key 61 (MPC OS 3.10.1.12) on 2026-12-10.
 
 0.1.0 built and tested offline on 2026-12-09 (python tools/build_all.py: DSP tests, validator 0 errors / 0 warnings,
 native + arm32 + arm64, host_sim PASS; desktop build and snapshots OK). Installed on the MPC Key 61 (MPC OS 3.10.1.12)
-the same day; not seen or heard on hardware yet, not tried on an MPC Sample.
+the same day; not tried on an MPC Sample.
 
 ## Contact
 
