@@ -6,7 +6,7 @@ filter steps and glitch steps (reverse, stutter, bit crush). Modelled on the SL-
 recreation: our own code and our own patterns, no brand, logo or text of the original anywhere in the plugin). It adds
 MPC tempo and bar sync, swing, a Speed switch, level makeup, a pattern display and a BENT page of circuit bends.
 
-- uid `Slcz`, version 0.1.0, effect (stereo in / stereo out), BENT rev GC-55 (jade board, a sliced loaf in the copper).
+- uid `Slcz`, version 0.1.1, effect (stereo in / stereo out), BENT rev GC-55 (jade board, a sliced loaf in the copper).
 - Needs MPC OS 3.10.1 or later with External Plugin Support on (Preferences > Enhancements (Beta)). On the MPC Sample
   it runs as Knob FX (see below). Effects only: there is no MIDI in or out.
 
@@ -116,6 +116,8 @@ GREASYCRATEZ moulded into the rubber where the maker's logo sits. The deck on th
 
 ## Status
 
+0.1.1 (2026-12-10): skin only: the CHECK lamp is dark when bypassed (it was green, so it read as on both ways), and the status LEDs glow when on and stay dark when off, so a footswitch's state reads at a glance (`tools/led_glow.py`). Built and tested offline 2026-12-10 (validator 0 errors / 0 warnings, host_sim PASS, Q-Links unchanged), released on GitHub 2026-12-10; not installed on an MPC, not seen there yet.
+
 0.1.0 built and tested offline on 2026-12-09 (python tools/build_all.py: DSP tests, validator 0 errors / 0 warnings,
 native + arm32 + arm64, host_sim PASS; desktop build and snapshots OK). Installed on the MPC Key 61 (MPC OS 3.10.1.12)
 the same day; not seen or heard on hardware yet, not tried on an MPC Sample.
@@ -136,4 +138,7 @@ Ave (OFL) are used for the skin art (licences in tools/fonts).
 
 ## Changes
 
+* **0.1.1** (2026-12-10): The CHECK lamp now lights only when the pedal is on (it used to be green when bypassed, so
+  it read as on both ways) and glows so its state reads at a glance on the MPC screen. Skin only: sound, parameters
+  and Q-Links unchanged.
 * **0.1.0** (2026-12-09): First release: pedal face, 8 types x 11 patterns, MPC tempo and bar sync, swing, pattern display, BENT page, 27 programs.

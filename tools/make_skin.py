@@ -79,6 +79,7 @@ PRINT_K = (6, 18, 22)            # black print on the teal
 RUBBER = (34, 37, 41)
 LED_RED = (255, 24, 48)
 LED_GREEN = (40, 230, 90)
+LED_UNLIT = (78, 16, 22)      # the CHECK lens with no light behind it
 BG_TOP, BG_BOT = (40, 44, 46), (14, 16, 17)
 DECK = (16, 17, 19)
 DECK_LINE = (70, 190, 178)
@@ -303,21 +304,27 @@ def ring_strip(r_out, r_in, frames, start, sweep, pad=6):
 
 
 def led_strip(size, colours):
-    """The CHECK lamp: a small domed lens set in the black panel. Frame 0 = off (green), 1 = on (red)."""
+    """The CHECK lamp: a small domed lens set in the black panel. Frame 0 = off (unlit), 1 = on (red).
+    A colour of None draws the unlit lens (2026-12-10: off used to be a lit green, so the lamp read "on" both ways)."""
     big = size * SS
     c = big / 2
     strip = Image.new("RGBA", (size, size * len(colours)), (0, 0, 0, 0))
     for fi, col in enumerate(colours):
         im = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-        glow = Image.new("RGBA", (big, big), (0, 0, 0, 0))
-        ImageDraw.Draw(glow).ellipse([c - big * 0.46, c - big * 0.46, c + big * 0.46, c + big * 0.46], fill=rgba(col, 120))
-        im = Image.alpha_composite(im, glow.filter(ImageFilter.GaussianBlur(big * 0.09)))
+        unlit = col is None
+        if unlit:
+            col = LED_UNLIT
+        else:
+            glow = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+            ImageDraw.Draw(glow).ellipse([c - big * 0.46, c - big * 0.46, c + big * 0.46, c + big * 0.46], fill=rgba(col, 120))
+            im = Image.alpha_composite(im, glow.filter(ImageFilter.GaussianBlur(big * 0.09)))
         d = ImageDraw.Draw(im)
         d.ellipse([c - big * 0.25, c - big * 0.25, c + big * 0.25, c + big * 0.25], fill=(10, 10, 10, 255))
-        lens = radial(big, mix(col, (255, 255, 255), 0.55), mix(col, (0, 0, 0), 0.25), centre=(0.44, 0.40), power=0.9)
+        lens = radial(big, mix(col, (255, 255, 255), 0.18 if unlit else 0.55), mix(col, (0, 0, 0), 0.45 if unlit else 0.25),
+                      centre=(0.44, 0.40), power=0.9)
         im.paste(lens, (0, 0), circle_mask(big, big * 0.21, c, c))
         d = ImageDraw.Draw(im)
-        d.ellipse([c - big * 0.11, c - big * 0.14, c - big * 0.02, c - big * 0.06], fill=(255, 255, 255, 190))
+        d.ellipse([c - big * 0.11, c - big * 0.14, c - big * 0.02, c - big * 0.06], fill=(255, 255, 255, 110 if unlit else 190))
         strip.paste(downsample(im, size, size), (0, fi * size))
     return strip
 
@@ -1176,7 +1183,7 @@ def main():
     save("cap.png", cap_strip(CAPR, 127, -150, 300, bar=(0.38, 0.80), bar_w=0.17, ridges=28))
     save("dial_var.png", cap_strip(DIALR, 11, 60, -300, bar=(0.42, 0.80), bar_w=0.15, ridges=44))
     save("dial_type.png", cap_strip(DIALR, 8, 60, -210, bar=(0.42, 0.80), bar_w=0.15, ridges=44))
-    save("led_check.png", led_strip(26, [LED_GREEN, LED_RED]))
+    save("led_check.png", led_strip(26, [None, LED_RED]))
     pad_w = int(fx(PAD_BOX[2]) - fx(PAD_BOX[0]))
     pad_h = int(fy(PAD_BOX[3]) - fy(PAD_BOX[1]))
     save("pad_on.png", blank(pad_w, pad_h))
