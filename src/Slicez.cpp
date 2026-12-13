@@ -15,6 +15,7 @@
 // MIDI: the MPC gives effects no MIDI, so the tempo comes from the MPC's transport instead of MIDI clock.
 
 #include "mpc_plugin.h"
+#include "gc_preset_report.h"   // the MPC's knobs follow a preset pick
 #include "slice_engine.h"
 #include "slice_map.h"
 #include "slice_params.h"
@@ -161,7 +162,7 @@ private:
         i.name = "Slicez";
         i.vendor = "GreasyCratez";
         i.uniqueId = MPC_FOURCC('S', 'l', 'c', 'z');   // == "uid" in plugin.json
-        i.version = 1000;
+        i.version = 1020;
         i.isInstrument = false;
         i.numInputs = 2;
         i.numOutputs = 2;
@@ -190,4 +191,4 @@ private:
     std::atomic<bool> resetPending_{ true };
 };
 
-MPC_PLUGIN_ENTRY(Slicez)
+GC_PLUGIN_ENTRY(Slicez)
