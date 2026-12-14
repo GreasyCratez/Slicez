@@ -40,6 +40,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "src"))
 from gen_ui import (Obj, obj, dump_json, entry, component_definition, action, knob_filmstrip_data,  # noqa: E402
                     button_data, knob_overlay_data, menu_overlay_data, overlay_component)
 import bent_board  # noqa: E402  the BENT page, shared look across the GreasyCratez family
+import gc_mark     # noqa: E402  the Greasy.wtf mark
 import bent_spec   # noqa: E402
 
 FONT_SEMI = os.path.join(HERE, "fonts", "BarlowSemiCondensed-SemiBold.ttf")
@@ -606,16 +607,11 @@ def draw_pedal(im):
     im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(3)))
     pad = rubber_pad(int(px1 - px0), int(py1 - py0), seed=5, radius=16)
     im.alpha_composite(pad, (int(px0), int(py0)))
-    lw, lh = int(0.70 * PW), 30                       # the real logo spans 0.70 of the width, ~0.05 of the height
-    lx = int((px0 + px1) / 2 - lw / 2)
-    ly = int(py0 + 0.13 * (py1 - py0))
+    mk = gc_mark.mask(int(0.62 * PW))                 # the Greasy.wtf mark (tools/gc_mark.py), embossed whole
+    lx = int((px0 + px1) / 2 - mk.width / 2)
+    ly = int(py0 + 0.28 * (py1 - py0) - mk.height / 2)
     lm = Image.new("L", im.size, 0)
-    lm.paste(crate_mask(40, 40, 2, 1, 1.12), (lx, ly - 4))
-    tm = Image.new("L", (900, 120), 0)
-    tracked(ImageDraw.Draw(tm), (4, 60), "GREASYCRATEZ", mont(80, 900), 255, track=1.0, anchor="lm")
-    tm = tm.crop(tm.getbbox())
-    tm = tm.resize((lw - 46, lh - 2), Image.LANCZOS)
-    lm.paste(tm, (lx + 46, ly), tm)
+    lm.paste(mk, (lx, ly))
     emboss_mask(im, lm, 1, True)
     # the thumbscrew under the pad
     d = ImageDraw.Draw(im, "RGBA")

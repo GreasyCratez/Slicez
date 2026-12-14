@@ -138,6 +138,7 @@ Ave (OFL) are used for the skin art (licences in tools/fonts).
 
 ## Changes
 
+* **0.1.3** (2026-12-14): Skin only: the pedal pad now carries the Greasy.wtf mark in place of the old crate icon and GREASYCRATEZ lettering. No parameter, Q-Link or sound change.
 * **0.1.2** (2026-12-12): picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 * **0.1.1** (2026-12-10): The CHECK lamp now lights only when the pedal is on (it used to be green when bypassed, so
   it read as on both ways) and glows so its state reads at a glance on the MPC screen. Skin only: sound, parameters
