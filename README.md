@@ -6,7 +6,7 @@ filter steps and glitch steps (reverse, stutter, bit crush). Modelled on the SL-
 recreation: our own code and our own patterns, no brand, logo or text of the original anywhere in the plugin). It adds
 MPC tempo and bar sync, swing, a Speed switch, level makeup, a pattern display and a BENT page of circuit bends.
 
-- uid `Slcz`, version 0.1.2, effect (stereo in / stereo out), BENT rev GC-55 (jade board, a sliced loaf in the copper).
+- uid `Slcz`, version 0.1.3, effect (stereo in / stereo out), BENT rev GC-55 (jade board, a sliced loaf in the copper).
 - Needs MPC OS 3.10.1 or later with External Plugin Support on (Preferences > Enhancements (Beta)). On the MPC Sample
   it runs as Knob FX (see below). Effects only: there is no MIDI in or out.
 
