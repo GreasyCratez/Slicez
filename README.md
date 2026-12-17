@@ -6,7 +6,7 @@ filter steps and glitch steps (reverse, stutter, bit crush). Modelled on the SL-
 recreation: our own code and our own patterns, no brand, logo or text of the original anywhere in the plugin). It adds
 MPC tempo and bar sync, swing, a Speed switch, level makeup, a pattern display and a BENT page of circuit bends.
 
-- uid `Slcz`, version 0.1.3, effect (stereo in / stereo out), BENT rev GC-55 (jade board, a sliced loaf in the copper).
+- uid `Slcz`, version 0.2.0, effect (stereo in / stereo out), BENT rev GC-55 (jade board, a sliced loaf in the copper).
 - Needs MPC OS 3.10.1 or later with External Plugin Support on (Preferences > Enhancements (Beta)). On the MPC Sample
   it runs as Knob FX (see below). Effects only: there is no MIDI in or out.
 
@@ -107,6 +107,14 @@ allocated once in the constructor. Nothing is allocated, locked, logged or read 
 
 ## Look
 
+0.2.0 (2026-12-14): the pedal as a 3D object, standing on a warm wooden table: a path-traced teal metal-flake enclosure
+(Blender, `tools/render_pedal.py`; the print is `tools/face_paint.py`) with real knurled knobs (the two concentric pairs
+and the two dials), the black control panel, side jacks, a raised rubber pad with the Greasy.wtf mark moulded in, and
+engraved white pointer lines that turn with each knob. The deck (Q-Links, values, pattern card, TAP) lies on the table
+beside it. The BENT page is unchanged. Skin only: sound, parameters and Q-Links are as in 0.1.3.
+
+Earlier look, 0.1.x (flat 2D face):
+
 0.1.0: the face follows the real pedal's top-view photo: a metal-flake teal compact enclosure (0.53 : 1), the black
 panel with two concentric knobs (BALANCE in TEMPO, ATTACK in DUTY), the VARIATION dial numbered 1 to 11 and the type
 dial with its SINGLE / DUAL / TREMOLO / HARMONIC / SFX legends (both numbered counter-clockwise, as on the panel), the
@@ -138,6 +146,7 @@ Ave (OFL) are used for the skin art (licences in tools/fonts).
 
 ## Changes
 
+* **0.2.0** (2026-12-14): Skin only: a new 3D pedal skin (the route of Howlz): a rendered teal enclosure on a wooden table, real 3D knobs and dials with engraved pointer lines, a raised rubber pad carrying the Greasy.wtf mark, and the deck laid beside it. No parameter, Q-Link or sound change. Built and tested offline; tested on an MPC Key 61 (MPC OS 3.11.0.12) on 2026-12-17.
 * **0.1.3** (2026-12-14): Skin only: the pedal pad now carries the Greasy.wtf mark in place of the old crate icon and GREASYCRATEZ lettering. No parameter, Q-Link or sound change.
 * **0.1.2** (2026-12-12): picking a preset in the MPC's PRESET menu now moves the knobs on the screen to the preset's values. Before, the sound changed but the knobs kept showing the old settings. Sound and parameters unchanged.
 * **0.1.1** (2026-12-10): The CHECK lamp now lights only when the pedal is on (it used to be green when bypassed, so

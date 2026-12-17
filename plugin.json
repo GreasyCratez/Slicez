@@ -1,7 +1,7 @@
 {
   "name": "Slicez",
   "manufacturer": "GreasyCratez",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "format": "vst2",
   "kind": "effect",
   "uid": "Slcz",
@@ -21,7 +21,7 @@
   ],
   "file32": "VST/slicez-arm32.so",
   "file64": "VST/slicez-arm64.so",
-  "description": "A pattern slicer in the style of the SL-2 Slicer pedal: it chops your sound in time to one-bar patterns locked to the MPC's tempo and bar. Eight types of eleven variations each (single and dual slicers, tremolo, pitch-jumping harmonic slices, filtered and glitched SFX slices), with BALANCE, TEMPO, ATTACK and DUTY as on the pedal, its seven stereo output modes, plus swing, half / double speed, tap tempo, level makeup and a BENT page of circuit bends.",
+  "description": "A pattern slicer in the style of a classic slicer pedal: it chops your sound in time to one-bar patterns locked to the MPC's tempo and bar. Eight types of eleven variations each (single and dual slicers, tremolo, pitch-jumping harmonic slices, filtered and glitched SFX slices), with BALANCE, TEMPO, ATTACK and DUTY as on the pedal, its seven stereo output modes, plus swing, half / double speed, tap tempo, level makeup and a BENT page of circuit bends.",
   "author": "GreasyCratez",
   "url": "",
   "license": "MIT"

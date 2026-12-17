@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
 """Slicez skin: writes Plugin Skins (TUI.json, Q-Links.json, every PNG) from code, plus screen previews.
 
-The PEDAL page: on the left the pedal upright, drawn from the SL-2 Slicer's top-view photo (briefs/Slicez-ref/): a
-metal-flake teal compact enclosure, the black control panel with two concentric knobs (BALANCE inside TEMPO, ATTACK
-inside DUTY), the VARIATION dial (1-11) and the type dial (SINGLE 1-2, DUAL 3-4, TREMOLO 5, HARMONIC 6, SFX 7-8), both
-numbered counter-clockwise as on the real panel, the CHECK lamp, jack legends, the wordmark and the rubber pedal pad.
-Our spin: the maker's logo on the pad becomes our record crate and GREASYCRATEZ embossed in the rubber, and the
-wordmark reads Slicez with the knife's cuts through it. No brand, logo or product name of the real pedal anywhere.
+0.2.0: the pedal as a 3D object, after the real slicer pedal's top view (handbook references/pedal-3d-process.md, the
+route of Howlz / Junkz 0.2.0). tools/chassis/pedal.png is a path-traced colour plate (tools/render_pedal.py, Blender;
+the print is tools/face_paint.py): a teal metal-flake compact enclosure on a warm wooden table, the black control panel
+with two concentric knobs (BALANCE inside TEMPO, ATTACK inside DUTY), the VARIATION dial (1-11) and the type dial
+(SINGLE 1-2, DUAL 3-4, TREMOLO 5, HARMONIC 6, SFX 7-8), both numbered counter-clockwise as on the real panel, the CHECK
+lamp, the jack legends, the wordmark (Slicez with the knife's cuts through it) and the rubber pad with the Greasy.wtf
+mark moulded in. The plate and anchors.json are checked in, so this script needs only Pillow and numpy. Live on the
+pedal: the six knob pointers (engraved lines drawn in each knob top's own plane from the anchors), the CHECK lamp and
+the whole rubber pad as the pedal switch. No brand, logo or product name of the real pedal anywhere.
 
-On the right, the deck (ours, labelled so): three Q-Link columns in the pedal's own black-panel style,
+On the right, the deck (ours, labelled so) lies on the table: three Q-Link columns in the pedal's own black-panel style,
   A  PATTERN   Variation, Type, Duty, Attack
   B  MIX/TIME  Balance, Tempo, Swing, Level
   C  SETUP     Speed, Output, Sync MPC, Makeup
 and a pattern card that draws the selected pattern step by step, a tempo readout and a TAP pad (a little rubber pad
-like the pedal's). The face knobs turn too (touch), and the whole rubber pad is the pedal switch.
+like the pedal's). Q-Links.json is byte-identical to 0.1.3.
 
 BENT: the circuit-bent slicer board (tools/bent_board.py, shared by the family; tools/bent_spec.py), two Q-Link
 columns: Skip, Smear, Stick, Xtal | Crush, Bleed, Chip, BEND.
@@ -37,6 +40,10 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.environ.get("MPC_SDK") or os.path.join(HERE, "..", "..", ".."), "tools"))
 sys.path.insert(0, os.path.join(HERE, "..", "src"))
+_HB = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "GreasyCratez-Handbook", "shared")
+sys.path.insert(0, _HB)
+sys.path.insert(0, HERE)
+from knob_indent_line import indent_line_frame  # noqa: E402  the engraved pointer line (house asset)
 from gen_ui import (Obj, obj, dump_json, entry, component_definition, action, knob_filmstrip_data,  # noqa: E402
                     button_data, knob_overlay_data, menu_overlay_data, overlay_component)
 import bent_board  # noqa: E402  the BENT page, shared look across the GreasyCratez family
@@ -392,35 +399,6 @@ def crate_mask(w, h, x, y, s):
 # ------------------------------------------------------------------------------------------------------------------
 # The pedal
 # ------------------------------------------------------------------------------------------------------------------
-def jack(im, x, y, side, kind):
-    """A jack on the enclosure's side, seen from above: a chrome hex nut and threaded barrel, or a dark knurled sleeve."""
-    d = ImageDraw.Draw(im, "RGBA")
-    sg = -1 if side == "L" else 1
-
-    def block(o0, o1, hh, c1, c2, rad):
-        xa, xb = sorted((x + sg * o0, x + sg * o1))
-        g = linear(int(xb - xa) + 1, int(hh), c1, c2, 90).convert("RGBA")
-        m = Image.new("L", g.size, 0)
-        ImageDraw.Draw(m).rounded_rectangle([0, 0, g.width - 1, g.height - 1], radius=rad, fill=255)
-        im.paste(g, (int(xa), int(y - hh / 2)), m)
-        d.rounded_rectangle([xa, y - hh / 2, xb, y + hh / 2], radius=rad, outline=(70, 70, 76, 255), width=1)
-        return xa, xb
-
-    if kind == "chrome":
-        xa, xb = block(-3, 9, 34, (246, 246, 248), (112, 112, 118), 3)        # the hex nut
-        for yy in (y - 9, y + 9):
-            d.line([(xa + 1, yy), (xb - 1, yy)], fill=(130, 130, 138, 220), width=1)
-        xa, xb = block(9, 19, 24, (230, 230, 234), (104, 104, 110), 3)        # the threaded barrel
-        for k in range(4):
-            xx = xa + 2 + k * (xb - xa - 4) / 3
-            d.line([(xx, y - 11), (xx, y + 11)], fill=(120, 120, 128, 200), width=1)
-    else:
-        xa, xb = block(-3, 13, 24, (120, 122, 128), (30, 30, 34), 4)
-        for k in range(6):
-            yy = y - 10 + k * 4
-            d.line([(xa + 1, yy), (xb - 1, yy)], fill=(100, 102, 110, 170), width=1)
-
-
 def body_texture(w, h, seed=49):
     """Metal-flake teal paint, flat as in the photo (body ~ (7, 120, 120)), a fine sparkle, bright bevelled edges."""
     yy = np.linspace(0, 1, h, dtype=np.float32)[:, None]
@@ -439,187 +417,6 @@ def body_texture(w, h, seed=49):
     bev = np.clip(1 - edge / 9.0, 0, 1) ** 1.4
     base = base + (np.array(TEAL_HI, np.float32) - base) * (bev[:, :, None] * 0.70)
     return Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
-
-
-def pedal_icon(d, cx, cy, stem):
-    """The 'pedal' symbol on the panel: a small ring with a dot, its stem running to the rule (stem = +1 down, -1 up)."""
-    d.ellipse([cx - 6.5, cy - 6.5, cx + 6.5, cy + 6.5], outline=rgba(PRINT_W), width=2)
-    d.ellipse([cx - 2.2, cy - 2.2, cx + 2.2, cy + 2.2], fill=rgba(PRINT_W))
-    d.line([(cx, cy + stem * 6.5), (cx, cy + stem * 12)], fill=rgba(PRINT_W), width=2)
-
-
-def dial_pos(c, i, r, squash=1.0):
-    """Position i of a dial numbered counter-clockwise from 2 o'clock; squash < 1 pulls the ring in sideways."""
-    a = math.radians(60 - 30 * i - 90)
-    return c[0] + math.cos(a) * r * squash, c[1] + math.sin(a) * r
-
-
-def draw_pedal(im):
-    # jacks first (they sit behind the body's sides)
-    for f, kind in ((0.272, "chrome"), (0.408, "dark"), (0.452, "dark")):
-        jack(im, PX, fy(f), "L", kind)
-    for f, kind in ((0.272, "chrome"), (0.408, "dark"), (0.452, "dark"), (0.540, "chrome")):
-        jack(im, PX + PW, fy(f), "R", kind)
-    # contact shadow
-    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle([PX + 4, PY + 8, PX + PW + 4, PY + PH + 10], radius=18, fill=(0, 0, 0, 170))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(9)))
-    # the body: the upper housing (round the panel) sits 3 px inside the lower body's sides, as in the photo
-    body = body_texture(PW, PH)
-    m = Image.new("L", (PW, PH), 0)
-    md = ImageDraw.Draw(m)
-    hood = int(HOOD_Y * PH)
-    md.rounded_rectangle([3, 0, PW - 4, hood + 10], radius=12, fill=255)
-    md.rounded_rectangle([0, hood - 4, PW - 1, PH - 1], radius=14, fill=255)
-    im.paste(body, (PX, PY), m)
-    d = ImageDraw.Draw(im, "RGBA")
-    edge = m.filter(ImageFilter.FIND_EDGES).point(lambda v: 255 if v > 40 else 0)
-    ek = Image.new("RGBA", (PW, PH), (2, 40, 42, 255))
-    ek.putalpha(edge)
-    im.alpha_composite(ek, (PX, PY))
-    # the black control panel
-    x0, y0, x1, y1 = fx(PANEL_BOX[0]), fy(PANEL_BOX[1]), fx(PANEL_BOX[2]), fy(PANEL_BOX[3])
-    pnl = Image.new("RGBA", (int(x1 - x0), int(y1 - y0)), rgba(PANEL))
-    arr = np.asarray(pnl, np.float32).copy()
-    arr[:, :, :3] += noise(pnl.width, pnl.height, 3, blur=0.8, amp=1.6)[:, :, None]
-    pnl = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGBA")
-    pm = Image.new("L", pnl.size, 0)
-    ImageDraw.Draw(pm).rounded_rectangle([0, 0, pnl.width - 1, pnl.height - 1], radius=9, fill=255)
-    im.paste(pnl, (int(x0), int(y0)), pm)
-    d = ImageDraw.Draw(im, "RGBA")
-    d.rounded_rectangle([x0, y0, x1, y1], radius=9, outline=(0, 0, 0, 255), width=1)
-    # the step between the upper housing and the lower body: teal lip, a dark gap, then the lit top edge
-    d.rectangle([PX + 4, y1 + 1, PX + PW - 5, y1 + 4], fill=rgba(TEAL_MID))
-    d.rectangle([PX + 1, y1 + 5, PX + PW - 2, fy(HOOD_Y) - 1], fill=rgba(TEAL_HOOD))
-    d.line([(PX + 2, fy(HOOD_Y)), (PX + PW - 3, fy(HOOD_Y))], fill=rgba(TEAL_HI, 235), width=2)
-    d.line([(PX + 2, fy(HOOD_Y) + 2), (PX + PW - 3, fy(HOOD_Y) + 2)], fill=(255, 255, 255, 70), width=1)
-    shade = Image.new("RGBA", (PW, 26), (0, 0, 0, 0))
-    sa = np.zeros((26, PW, 4), np.uint8)
-    sa[:, :, 3] = (np.linspace(70, 0, 26)[:, None]).astype(np.uint8)
-    shade = Image.fromarray(sa, "RGBA")
-    im.alpha_composite(shade, (PX, int(fy(HOOD_Y) + 3)))
-    d = ImageDraw.Draw(im, "RGBA")
-
-    # --- panel print (white) ---
-    lab = font(FONT_SEMI, 16)
-    num = font(FONT_SEMI, 15)
-    leg = font(FONT_SEMI, 15)
-    tracked(d, (LED_C[0], fy(0.031)), "CHECK", lab, rgba(PRINT_W), track=0.8)
-    # the rules and pedal symbols: above BALANCE/ATTACK and under TEMPO/DUTY, symbol over the ATTACK column
-    rx0, rx1 = fx(0.075), fx(0.500)
-    pedal_icon(d, ATT_C[0], fy(0.058), +1)
-    d.line([(rx0, fy(0.058) + 12), (rx1, fy(0.058) + 12)], fill=rgba(PRINT_W), width=2)
-    yb = fy(0.268)
-    d.line([(rx0, yb), (rx1, yb)], fill=rgba(PRINT_W), width=2)
-    pedal_icon(d, ATT_C[0], yb + 13, -1)
-    tracked(d, (BAL_C[0], fy(0.104)), "BALANCE", lab, rgba(PRINT_W), track=0.5)
-    tracked(d, (ATT_C[0], fy(0.104)), "ATTACK", lab, rgba(PRINT_W), track=0.5)
-    tracked(d, (BAL_C[0], fy(0.250)), "TEMPO", lab, rgba(PRINT_W), track=0.5)
-    tracked(d, (ATT_C[0], fy(0.250)), "DUTY", lab, rgba(PRINT_W), track=0.5)
-    for c in (BAL_C, ATT_C):
-        for s_ in (-1, 1):
-            px_, py_ = c[0] + s_ * 23, c[1] + 35
-            d.ellipse([px_ - 3, py_ - 3, px_ + 3, py_ + 3], fill=(200, 202, 204, 255))
-    tracked(d, (fx(0.075), yb + 10), "SET LEVEL:", num, rgba(PRINT_W), track=0.3, anchor="lm")
-    tracked(d, (fx(0.075), yb + 23), "HOLD PEDAL", num, rgba(PRINT_W), track=0.3, anchor="lm")
-    # VARIATION: a tick and a number at each of the 11 steps, counter-clockwise from 2 o'clock (gap at 3 o'clock)
-    tracked(d, (VAR_C[0] - 12, fy(0.094)), "VARIATION", lab, rgba(PRINT_W), track=0.3)
-    for i in range(11):
-        d.line([dial_pos(VAR_C, i, DIALR + 2), dial_pos(VAR_C, i, DIALR + 5)], fill=rgba(PRINT_W), width=2)
-        tracked(d, dial_pos(VAR_C, i, NUMR, SQ), str(i + 1), num, rgba(PRINT_W), track=-0.5)
-    # the type dial: ticks, numbers, grey arcs pairing 1-2, 3-4 and 7-8, and the legends on their leader lines
-    tx, ty = TYP_C
-    for lo_, hi_ in ((0, 1), (2, 3), (6, 7)):
-        a0, a1 = 60 - 30 * hi_ - 90, 60 - 30 * lo_ - 90
-        r = DIALR + 4
-        d.arc([tx - r, ty - r, tx + r, ty + r], a0, a1, fill=(176, 178, 182, 255), width=4)
-    for i in range(8):
-        d.line([dial_pos(TYP_C, i, DIALR + 2), dial_pos(TYP_C, i, DIALR + 5)], fill=rgba(PRINT_W), width=2)
-        tracked(d, dial_pos(TYP_C, i, NUMR, SQ), str(i + 1), num, rgba(PRINT_W), track=-0.5)
-    n4, n3 = dial_pos(TYP_C, 3, NUMR, SQ), dial_pos(TYP_C, 2, NUMR, SQ)
-    n2, n1 = dial_pos(TYP_C, 1, NUMR, SQ), dial_pos(TYP_C, 0, NUMR, SQ)
-    n5, n6 = dial_pos(TYP_C, 4, NUMR, SQ), dial_pos(TYP_C, 5, NUMR, SQ)
-    n7, n8 = dial_pos(TYP_C, 6, NUMR, SQ), dial_pos(TYP_C, 7, NUMR, SQ)
-    ys, yd, yt = fy(0.022), fy(0.046), fy(0.066)
-    tracked(d, (fx(0.880), ys), "SINGLE", leg, rgba(PRINT_W), track=0.2)
-    d.line([(n2[0] + 2, n2[1] - 8), (n2[0] + 2, ys + 8)], fill=rgba(PRINT_W), width=1)
-    tracked(d, (n3[0] - 9, yd), "DUAL", leg, rgba(PRINT_W), track=0.2)
-    d.line([(n3[0] + 1, n3[1] - 8), (n3[0] + 1, yd + 8)], fill=rgba(PRINT_W), width=1)
-    tracked(d, (n5[0] + 2, yt), "TREMOLO", leg, rgba(PRINT_W), track=0.2, anchor="mm")
-    d.line([(n5[0] - 2, yt + 8), (n5[0] + 1, n5[1] - 8)], fill=rgba(PRINT_W), width=1)
-    # 6 HARMONIC: a short tick out of the 6 and a line down; 7-8 SFX: a line down from under the pair
-    yh, ysfx = fy(0.298), fy(0.278)
-    d.line([(n6[0] - 6, n6[1] + 8), (n6[0] - 6, yh - 2)], fill=rgba(PRINT_W), width=1)
-    tracked(d, (n6[0] + 36, yh + 4), "HARMONIC", leg, rgba(PRINT_W), track=0.2)
-    d.line([(n8[0] + 5, n8[1] + 8), (n8[0] + 5, ysfx - 8)], fill=rgba(PRINT_W), width=1)
-    tracked(d, (n8[0] + 20, ysfx), "SFX", leg, rgba(PRINT_W), track=0.2)
-
-    # --- lower body print (black) ---
-    big = font(FONT_SEMI, 21)
-    mono = font(FONT_SEMI, 15)
-
-    def arrow_left(x, y, s=1.0):
-        d.line([(x + 2, y), (x + 17 * s, y)], fill=rgba(PRINT_K), width=4)
-        d.polygon([(x - 2, y), (x + 8 * s, y - 8 * s), (x + 8 * s, y + 8 * s)], fill=rgba(PRINT_K))
-
-    def boxed(x, y, ch):
-        d.rounded_rectangle([x - 10, y - 11, x + 10, y + 11], radius=3, fill=rgba(PRINT_K))
-        tracked(d, (x, y), ch, font(FONT_SEMI, 18), rgba(TEAL_MID), track=0)
-
-    for (yf, ch) in ((0.408, "B"), (0.455, "A")):
-        y = fy(yf)
-        arrow_left(fx(0.055), y)
-        w_out = tracked(d, (fx(0.125), y), "OUTPUT", big, rgba(PRINT_K), track=0.3, anchor="lm")
-        boxed(fx(0.125) + w_out + 14, y, ch)
-        ar = fx(0.875)
-        boxed(ar - 15, y, ch)
-        tracked(d, (ar - 29, y), "INPUT", big, rgba(PRINT_K), track=0.3, anchor="rm")
-        arrow_left(ar, y)
-    tracked(d, (fx(0.290), fy(0.487)), "(MONO)", mono, rgba(PRINT_K), track=0.3)
-    tracked(d, (fx(0.700), fy(0.487)), "(MONO)", mono, rgba(PRINT_K), track=0.3)
-    tracked(d, (fx(0.860), fy(0.516)), "CTL/EXP", font(FONT_SEMI, 17), rgba(PRINT_K), track=0.3, anchor="rm")
-    arrow_left(fx(0.875), fy(0.516), 0.85)
-
-    # the wordmark (our spin: one knife cut runs through it, the halves a hair apart)
-    wm = mont(61, 800)
-    lay = Image.new("L", im.size, 0)
-    ld = ImageDraw.Draw(lay)
-    wx, wy = fx(0.462), fy(0.549)
-    tracked(ld, (wx, wy), "Slicez", wm, 255, track=1.0)
-    box = lay.getbbox()
-    cut_y = box[1] + (box[3] - box[1]) * 0.58
-    top = lay.crop((0, 0, lay.width, int(cut_y)))
-    bot = lay.crop((0, int(cut_y) + 2, lay.width, lay.height))
-    lay2 = Image.new("L", im.size, 0)
-    lay2.paste(top, (0, 0))
-    lay2.paste(bot, (2, int(cut_y) + 2))
-    ink = Image.new("RGBA", im.size, rgba(PRINT_K))
-    ink.putalpha(lay2)
-    im.alpha_composite(ink)
-    d = ImageDraw.Draw(im, "RGBA")
-    tracked(d, (fx(0.925), fy(0.608)), "SZ-1", mont(25, 520), rgba(PRINT_K), track=0.5, anchor="rm")
-    tracked(d, (fx(0.080), fy(0.611)), "SET TEMPO: HOLD", font(FONT_SEMI, 15), rgba(PRINT_K), track=0.5, anchor="lm")
-
-    # the rubber pad, with our crate and GREASYCRATEZ moulded where the maker's logo sits on the real pedal
-    px0, py0, px1, py1 = fx(PAD_BOX[0]), fy(PAD_BOX[1]), fx(PAD_BOX[2]), fy(PAD_BOX[3])
-    sh = Image.new("RGBA", im.size, (0, 0, 0, 0))
-    ImageDraw.Draw(sh).rounded_rectangle([px0 - 2, py0 - 1, px1 + 2, py1 + 4], radius=16, fill=(0, 20, 22, 190))
-    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(3)))
-    pad = rubber_pad(int(px1 - px0), int(py1 - py0), seed=5, radius=16)
-    im.alpha_composite(pad, (int(px0), int(py0)))
-    mk = gc_mark.mask(int(0.62 * PW))                 # the Greasy.wtf mark (tools/gc_mark.py), embossed whole
-    lx = int((px0 + px1) / 2 - mk.width / 2)
-    ly = int(py0 + 0.28 * (py1 - py0) - mk.height / 2)
-    lm = Image.new("L", im.size, 0)
-    lm.paste(mk, (lx, ly))
-    emboss_mask(im, lm, 1, True)
-    # the thumbscrew under the pad
-    d = ImageDraw.Draw(im, "RGBA")
-    tsx, tsy = PX + PW / 2, PY + PH
-    d.rounded_rectangle([tsx - 13, tsy - 5, tsx + 13, tsy + 12], radius=4, fill=(20, 20, 22, 255), outline=(8, 8, 9, 255))
-    for k in range(7):
-        x = tsx - 10 + k * 3.4
-        d.line([(x, tsy - 3), (x, tsy + 10)], fill=(70, 72, 78, 220), width=1)
 
 
 # ------------------------------------------------------------------------------------------------------------------
@@ -917,26 +714,112 @@ def readout_def(w, h):
 # ------------------------------------------------------------------------------------------------------------------
 # Layout table: every live control, shared by TUI.json and the previews
 # ------------------------------------------------------------------------------------------------------------------
+CHASSIS = os.path.join(HERE, "chassis")
+with open(os.path.join(CHASSIS, "anchors.json"), encoding="utf-8") as _f:
+    ANCH = json.load(_f)
+FACE_CELL = {"Tempo": 80, "Duty": 80, "Balance": 48, "Attack": 48, "Variation": 64, "Type": 64}   # the cap's cell is smaller
+# so a touch on the ring outside the cap still reaches the ring; the cap's cell is listed after the ring's
+POINTER = {"Tempo": ((0.76, 0.96), 0.15), "Duty": ((0.76, 0.96), 0.15), "Balance": ((0.22, 0.84), 0.17),
+           "Attack": ((0.22, 0.84), 0.17), "Variation": ((0.28, 0.86), 0.15), "Type": ((0.28, 0.86), 0.15)}
+
+
+def face_origin(name):
+    c = ANCH["knobs"][name]["c"]
+    s_ = FACE_CELL[name]
+    return int(round(c[0] - s_ / 2.0)), int(round(c[1] - s_ / 2.0))
+
+
+def hull(pts):
+    pts = sorted(set(pts))
+    if len(pts) < 3:
+        return pts
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, up = [], []
+    for p in pts:
+        while len(lo) >= 2 and cross(lo[-2], lo[-1], p) <= 0:
+            lo.pop()
+        lo.append(p)
+    for p in reversed(pts):
+        while len(up) >= 2 and cross(up[-2], up[-1], p) <= 0:
+            up.pop()
+        up.append(p)
+    return lo[:-1] + up[:-1]
+
+
+def cap_mask(ring, cap, ox, oy, size, ss=4):
+    """The cap's outline on the screen (its top and its foot on the ring), as an L mask the size of the ring's cell: the
+    ring's pointer is hidden where the cap stands in front of it."""
+    a, b = ANCH["knobs"][cap], ANCH["knobs"][ring]
+    c1 = np.array(a["c"])
+    x1, y1 = np.array(a["ex"]) - c1, np.array(a["ey"]) - c1
+    c2 = np.array(b["c"])
+    k = np.linalg.norm(np.array(a["ex"]) - c1) / np.linalg.norm(np.array(b["ex"]) - c2)
+    x2, y2 = (np.array(b["ex"]) - c2) * k, (np.array(b["ey"]) - c2) * k
+    pts = []
+    for i in range(64):
+        t = i * math.tau / 64
+        for c, ex, ey in ((c1, x1, y1), (c2, x2, y2)):
+            v = c + ex * math.sin(t) * 1.04 + ey * math.cos(t) * 1.04
+            pts.append(((v[0] - ox) * ss, (v[1] - oy) * ss))
+    m = Image.new("L", (size * ss, size * ss), 255)
+    ImageDraw.Draw(m).polygon(hull(pts), fill=0)
+    return m.resize((size, size), Image.LANCZOS)
+
+
+def pointer_strip(name, frames, angles=None, ring_of=None):
+    """The knob's pointer: an engraved off-white line cut into its top (house asset, GreasyCratez-Handbook
+    shared/knob_indent_line.py), drawn in the knob top's own plane from the anchors so it turns in the plate's own
+    perspective. `angles` (clock degrees) for stepped dials, else 300 degrees from 7 o'clock; `ring_of` is the cap
+    that hides part of a ring's pointer."""
+    a_ = ANCH["knobs"][name]
+    c = np.array(a_["c"])
+    ex, ey = np.array(a_["ex"]) - c, np.array(a_["ey"]) - c
+    size = FACE_CELL[name]
+    ox, oy = face_origin(name)
+    centre = (c[0] - ox, c[1] - oy)
+    rho, width = POINTER[name]
+    mask = cap_mask(name, ring_of, ox, oy, size) if ring_of else None
+    strip = Image.new("RGBA", (size, size * frames), (0, 0, 0, 0))
+    for fi in range(frames):
+        deg = angles[fi] if angles else -150 + 300.0 * fi / (frames - 1)
+        im = indent_line_frame(size, math.radians(deg), centre, ex, ey, rho=rho, width=width, depth=1.4)
+        if mask is not None:
+            im.putalpha(ImageChops.multiply(im.getchannel("A"), mask))
+        strip.paste(im, (0, fi * size))
+    return strip
+
+
+def lamp_box():
+    c, r = ANCH["led"]["c"], ANCH["led"]["r"]
+    s_ = 26
+    return int(round(c[0] - s_ / 2)), int(round(c[1] - s_ / 2)), s_
+
+
+def pad_box():
+    x0, y0, x1, y1 = ANCH["pad"]
+    return int(round(x0)), int(round(y0)), int(round(x1 - x0)), int(round(y1 - y0))
+
+
 def frames_of(p):
     return len(CHOICES[p]) if p in CHOICES else 127
 
 
+FACE_STRIP = {"Tempo": "face_tempo.png", "Duty": "face_duty.png", "Balance": "face_balance.png", "Attack": "face_attack.png",
+              "Variation": "face_variation.png", "Type": "face_type.png"}
+
+
 def face_widgets():
     wg = []
-    # TEMPO / DUTY rings under BALANCE / ATTACK caps; sweep 300 degrees from 7 o'clock
-    for p, c in (("Tempo", BAL_C), ("Duty", ATT_C)):
-        s = 2 * (KR + 6)
-        wg.append(dict(kind="face", param=p, x=int(c[0] - s / 2), y=int(c[1] - s / 2), size=s, strip="ring.png", frames=127))
-    for p, c in (("Balance", BAL_C), ("Attack", ATT_C)):
-        s = 2 * (CAPR + 6)
-        wg.append(dict(kind="face", param=p, x=int(c[0] - s / 2), y=int(c[1] - s / 2), size=s, strip="cap.png", frames=127))
-    s = 2 * (DIALR + 6)
-    wg.append(dict(kind="face", param="Variation", x=int(VAR_C[0] - s / 2), y=int(VAR_C[1] - s / 2), size=s, strip="dial_var.png", frames=11))
-    wg.append(dict(kind="face", param="Type", x=int(TYP_C[0] - s / 2), y=int(TYP_C[1] - s / 2), size=s, strip="dial_type.png", frames=8))
-    ls = 26
-    wg.append(dict(kind="led", param="Engage", x=int(LED_C[0] - ls / 2), y=int(LED_C[1] - ls / 2), size=ls, strip="led_check.png", frames=2))
-    px0, py0, px1, py1 = fx(PAD_BOX[0]), fy(PAD_BOX[1]), fx(PAD_BOX[2]), fy(PAD_BOX[3])
-    wg.append(dict(kind="button", param="Engage", x=int(px0), y=int(py0), w=int(px1 - px0), h=int(py1 - py0), on="pad_on.png", off="pad_off.png"))
+    # the rings first, then the caps standing in them (a later widget sits on top), then the dials, the lamp, the pad
+    for p in ("Tempo", "Duty", "Balance", "Attack", "Variation", "Type"):
+        x, y = face_origin(p)
+        wg.append(dict(kind="face", param=p, x=x, y=y, size=FACE_CELL[p], strip=FACE_STRIP[p], frames=frames_of(p)))
+    lx, ly, ls = lamp_box()
+    wg.append(dict(kind="led", param="Engage", x=lx, y=ly, size=ls, strip="led_check.png", frames=2))
+    x, y, w, h = pad_box()
+    wg.append(dict(kind="button", param="Engage", x=x, y=y, w=w, h=h, on="pad_on.png", off="pad_off.png"))
     return wg
 
 
@@ -1147,10 +1030,22 @@ def check_params(params_json):
             sys.exit("make_skin: choices of %s differ: %s" % (p["name"], p["choices"]))
 
 
+def vignette(im, strength=0.34):
+    """A soft darkening toward the corners, so the table falls away from the middle of the screen."""
+    w, h = im.size
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    r = np.hypot((xx - w * 0.42) / (w * 0.62), (yy - h * 0.46) / (h * 0.70))
+    t = np.clip((r - 0.55) / 0.75, 0, 1)
+    t = t * t * (3 - 2 * t)
+    arr = np.asarray(im.convert("RGB"), np.float32) * (1.0 - strength * t)[:, :, None]
+    return Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), "RGB").convert("RGBA")
+
+
 def draw_pedal_tab():
-    im = Image.new("RGBA", (W, HT), BG_BOT + (255,))
-    im.alpha_composite(linear(W, HT, BG_TOP, BG_BOT, 90).convert("RGBA"))
-    draw_pedal(im)
+    plate = Image.open(os.path.join(CHASSIS, "pedal.png")).convert("RGBA")
+    if plate.size != (W, HT):
+        sys.exit("make_skin: tools/chassis/pedal.png must be %dx%d" % (W, HT))
+    im = vignette(plate)
     draw_deck(im)
     return im
 
@@ -1174,14 +1069,15 @@ def main():
         assets[name] = im
         im.save(os.path.join(a.out, name), optimize=True)
 
-    # the face's knobs: 300 degrees from 7 o'clock for the concentric pairs; the dials step counter-clockwise
-    save("ring.png", ring_strip(KR, CAPR + 2, 127, -150, 300))
-    save("cap.png", cap_strip(CAPR, 127, -150, 300, bar=(0.38, 0.80), bar_w=0.17, ridges=28))
-    save("dial_var.png", cap_strip(DIALR, 11, 60, -300, bar=(0.42, 0.80), bar_w=0.15, ridges=44))
-    save("dial_type.png", cap_strip(DIALR, 8, 60, -210, bar=(0.42, 0.80), bar_w=0.15, ridges=44))
+    # the face's knobs: 300 degrees from 7 o'clock for the concentric pairs; the dials step counter-clockwise from 2 o'clock
+    save("face_tempo.png", pointer_strip("Tempo", 127, ring_of="Balance"))
+    save("face_duty.png", pointer_strip("Duty", 127, ring_of="Attack"))
+    save("face_balance.png", pointer_strip("Balance", 127))
+    save("face_attack.png", pointer_strip("Attack", 127))
+    save("face_variation.png", pointer_strip("Variation", 11, angles=[60 - 30 * i for i in range(11)]))
+    save("face_type.png", pointer_strip("Type", 8, angles=[60 - 30 * i for i in range(8)]))
     save("led_check.png", led_strip(26, [None, LED_RED]))
-    pad_w = int(fx(PAD_BOX[2]) - fx(PAD_BOX[0]))
-    pad_h = int(fy(PAD_BOX[3]) - fy(PAD_BOX[1]))
+    pad_w, pad_h = pad_box()[2:]
     save("pad_on.png", blank(pad_w, pad_h))
     save("pad_off.png", blank(pad_w, pad_h))
     # the deck: the same knob, bigger, with its own sweep (choices step through their positions)

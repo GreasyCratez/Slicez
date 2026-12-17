@@ -24,6 +24,13 @@ owner's manual pages (controls, types, output modes, tempo setting). No firmware
 
 ## The face (tools/make_skin.py)
 
+0.2.0 turned the face into a 3D plate (tools/render_pedal.py, face_paint.py, face_geom.py; see handbook
+references/pedal-3d-process.md): the table below describes the real pedal and our reading of it, the 3D plate keeps
+the same layout. Knobs are real geometry (ring + cap, two dials); each has a film strip holding only an engraved
+pointer line (shared/knob_indent_line.py) drawn from tools/chassis/anchors.json. The ring's pointer is masked where the
+cap stands in front of it, and the cap's touch cell is smaller than the ring's. The lamp and the pad switch stay 2D
+overlays on the plate. The plate is a wood-table scene with a soft vignette added in make_skin.py.
+
 Reference: the maker's top-view product photo, saved as screenshots in `briefs/Slicez-ref/` (front, knob detail,
 lower detail). Measured body 0.534 : 1 (x 268..529, y 42..531 in the 800 x 600 screenshot); colours sampled.
 
