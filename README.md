@@ -1,5 +1,7 @@
 # Slicez
 
+![Slicez](docs/screenshots/slicez.png)
+
 A pattern slicer for Akai MPC standalones: it chops whatever runs through it into rhythmic slices, in time with the
 MPC. 88 one-bar patterns (8 types x 11 variations): plain gates, stereo pairs, tremolos, pitched arpeggio steps,
 filter steps and glitch steps (reverse, stutter, bit crush). Modelled on the SL-2 Slicer pedal (a GreasyCratez
